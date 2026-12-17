@@ -1,6 +1,18 @@
 const DEXSCREENER_TOKEN_URL = "https://api.dexscreener.com/latest/dex/tokens/";
 const GECKOTERMINAL_SOL_URL = "https://api.geckoterminal.com/api/v2/networks/solana/";
 
+// Canonical Solana quote mints (WSOL, USDC, USDT, PYUSD, USDS, jitoSOL, mSOL)
+// Used to filter out spoofed/exotic-quote pools with artificially inflated USD liquidity & broken prices.
+const TRUSTED_SOLANA_QUOTE_MINTS = new Set([
+  "So11111111111111111111111111111111111111112", // WSOL
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", // PYUSD
+  "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", // USDS
+  "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", // jitoSOL
+  "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So", // mSOL
+]);
+
 async function getJson(url, { fetchImpl = fetch, timeoutMs = 12000 } = {}) {
   const res = await fetchImpl(url, {
     headers: { Accept: "application/json", "User-Agent": "ApifySolanaRugIntel/1.0" },
@@ -30,10 +42,23 @@ export async function fetchDexScreenerToken(mintAddress, opts = {}) {
 
   // Strictly prefer pools where the queried mint is the baseToken so priceUsd/FDV/symbol belong to this exact mint
   const baseMatches = allSolPairs.filter((p) => p.baseToken?.address === mintAddress);
-  const pairs = baseMatches.length > 0 ? baseMatches : allSolPairs;
+  const candidatePairs = baseMatches.length > 0 ? baseMatches : allSolPairs;
 
-  // Pick highest-liquidity Solana pool as primary pricing venue
-  pairs.sort((a, b) => (toNum(b.liquidity?.usd) || 0) - (toNum(a.liquidity?.usd) || 0));
+  // Prefer canonical quote-asset pools (WSOL/USDC/USDT/etc.) to neutralize exotic-quote fake liquidity poisoning
+  const trustedQuotePairs = candidatePairs.filter((p) => TRUSTED_SOLANA_QUOTE_MINTS.has(p.quoteToken?.address));
+  const pairs = trustedQuotePairs.length > 0 ? trustedQuotePairs : candidatePairs;
+
+  // Pick primary pricing venue: prefer active pools (24h volume > 0) sorted by highest liquidity, fallback to volume
+  pairs.sort((a, b) => {
+    const volA = toNum(a.volume?.h24) || 0;
+    const volB = toNum(b.volume?.h24) || 0;
+    const activeA = volA > 0 ? 1 : 0;
+    const activeB = volB > 0 ? 1 : 0;
+    if (activeB !== activeA) return activeB - activeA;
+    const liqDiff = (toNum(b.liquidity?.usd) || 0) - (toNum(a.liquidity?.usd) || 0);
+    if (liqDiff !== 0) return liqDiff;
+    return volB - volA;
+  });
   const best = pairs[0];
   const totalLiquidityUsd = pairs.reduce((acc, p) => acc + (toNum(p.liquidity?.usd) || 0), 0);
   const totalVolume24hUsd = pairs.reduce((acc, p) => acc + (toNum(p.volume?.h24) || 0), 0);
