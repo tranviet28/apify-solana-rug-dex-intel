@@ -102,10 +102,20 @@ test("runSolanaIntelPipeline audits valid mints, deduplicates, and isolates inva
           pairs: [
             {
               chainId: "solana",
+              dexId: "orca",
+              pairAddress: "QuoteTrapPool",
+              baseToken: { address: "OtherToken11111111111111111111111111111111", symbol: "OTHER", name: "Other" },
+              quoteToken: { address: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", symbol: "JUP" },
+              priceUsd: "999.99",
+              liquidity: { usd: 90000000 },
+              volume: { h24: 5000000 },
+            },
+            {
+              chainId: "solana",
               dexId: "raydium",
               pairAddress: "Pool123",
               url: "https://dexscreener.com/solana/pool123",
-              baseToken: { symbol: "JUP", name: "Jupiter" },
+              baseToken: { address: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", symbol: "JUP", name: "Jupiter" },
               priceUsd: "1.12",
               liquidity: { usd: 4200000 },
               fdv: 11200000000,
@@ -146,6 +156,7 @@ test("runSolanaIntelPipeline audits valid mints, deduplicates, and isolates inva
   const err = out.find((x) => x.status === "error");
   assert.ok(ok);
   assert.equal(ok.symbol, "JUP");
+  assert.equal(ok.priceUsd, 1.12);
   assert.equal(ok.safetyScore, 100);
   assert.equal(ok.riskLevel, "SAFE");
   assert.ok(err);

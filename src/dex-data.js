@@ -20,13 +20,17 @@ function toNum(v) {
  */
 export async function fetchDexScreenerToken(mintAddress, opts = {}) {
   const data = await getJson(`${DEXSCREENER_TOKEN_URL}${encodeURIComponent(mintAddress)}`, opts);
-  const pairs = Array.isArray(data.pairs)
+  const allSolPairs = Array.isArray(data.pairs)
     ? data.pairs.filter((p) => p && String(p.chainId || "").toLowerCase() === "solana")
     : [];
 
-  if (pairs.length === 0) {
+  if (allSolPairs.length === 0) {
     return null;
   }
+
+  // Strictly prefer pools where the queried mint is the baseToken so priceUsd/FDV/symbol belong to this exact mint
+  const baseMatches = allSolPairs.filter((p) => p.baseToken?.address === mintAddress);
+  const pairs = baseMatches.length > 0 ? baseMatches : allSolPairs;
 
   // Pick highest-liquidity Solana pool as primary pricing venue
   pairs.sort((a, b) => (toNum(b.liquidity?.usd) || 0) - (toNum(a.liquidity?.usd) || 0));
