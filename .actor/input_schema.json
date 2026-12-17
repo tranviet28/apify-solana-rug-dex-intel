@@ -1,0 +1,67 @@
+{
+  "title": "Solana Rug-Pull & DEX Intelligence Input",
+  "description": "Audit specific Solana token mint addresses, or scan live trending / newly launched Solana DEX pools enriched with on-chain Mainnet RPC Mint/Freeze authority & Top-10 whale concentration checks.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Execution Mode",
+      "type": "string",
+      "description": "Choose whether to audit specific token mint addresses, scan trending Solana DEX pools, or screen newly created Solana pools.",
+      "default": "audit_tokens",
+      "enum": ["audit_tokens", "trending_pools", "new_pools"],
+      "enumTitles": [
+        "Audit Specific Solana Token Mints",
+        "Scan Live Trending Solana DEX Pools",
+        "Screen Newly Launched Solana DEX Pools"
+      ]
+    },
+    "mintAddresses": {
+      "title": "Solana Token Mint Addresses (for audit_tokens mode)",
+      "type": "array",
+      "description": "Base58 Solana SPL or Token-2022 mint addresses to audit (e.g., JUP, BONK, RAY).",
+      "editor": "stringList",
+      "items": { "type": "string" },
+      "prefill": [
+        "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      ]
+    },
+    "maxPools": {
+      "title": "Max Pools to Analyze (for trending_pools / new_pools modes)",
+      "type": "integer",
+      "description": "Maximum number of live Solana DEX pools to fetch and enrich with on-chain risk scoring.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "minLiquidityUsd": {
+      "title": "Minimum Pool Liquidity (USD)",
+      "type": "number",
+      "description": "Optional filter to ignore micro-pools below this USD liquidity threshold in trending/new pool modes.",
+      "default": 0,
+      "minimum": 0
+    },
+    "includeOnChainChecks": {
+      "title": "Run Live Solana Mainnet RPC Checks (Mint/Freeze Authority & Top-10 Holders)",
+      "type": "boolean",
+      "description": "Queries Solana Mainnet JSON-RPC directly for mintAuthority, freezeAuthority, token program (SPL vs Token-2022), and Top-10 holder concentration.",
+      "default": true
+    },
+    "solanaRpcUrl": {
+      "title": "Custom Solana Mainnet RPC URL (Optional)",
+      "type": "string",
+      "description": "Optional dedicated HTTPS Solana RPC endpoint (Helius, QuickNode, Alchemy). Leave blank to use public Solana Mainnet RPC.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrency",
+      "type": "integer",
+      "description": "Concurrent token audits (keep 2-4 when using public Solana RPC to avoid 429 rate limits).",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 10
+    }
+  }
+}

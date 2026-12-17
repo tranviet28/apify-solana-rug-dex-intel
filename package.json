@@ -1,0 +1,29 @@
+{
+  "name": "apify-solana-rug-dex-intel",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Commercial Apify Store Actor (Pay-Per-Event + MCP): Real-time Solana DEX pools, on-chain Mint/Freeze Authority verification, Top-10 holder whale concentration, and deterministic Rug-Pull Risk Scoring.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test tests/*.test.js",
+    "demo:local": "node src/cli.js --mode audit_tokens --mints JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN,DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "keywords": [
+    "apify",
+    "apify-actor",
+    "solana",
+    "dexscreener",
+    "geckoterminal",
+    "rug-pull",
+    "rugcheck",
+    "defi",
+    "crypto-agent",
+    "mcp"
+  ],
+  "author": "tranviet28",
+  "license": "MIT"
+}

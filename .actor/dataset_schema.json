@@ -1,0 +1,63 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "mintAddress": { "type": "string" },
+      "symbol": { "type": "string" },
+      "name": { "type": "string" },
+      "status": { "type": "string" },
+      "safetyScore": { "type": "integer" },
+      "riskLevel": { "type": "string" },
+      "priceUsd": { "type": ["number", "null"] },
+      "liquidityUsd": { "type": ["number", "null"] },
+      "fdvUsd": { "type": ["number", "null"] },
+      "volume24hUsd": { "type": ["number", "null"] },
+      "priceChange24hPct": { "type": ["number", "null"] },
+      "mintAuthorityRevoked": { "type": ["boolean", "null"] },
+      "freezeAuthorityRevoked": { "type": ["boolean", "null"] },
+      "top10HolderPct": { "type": ["number", "null"] },
+      "redFlags": { "type": "array", "items": { "type": "string" } },
+      "dexUrl": { "type": ["string", "null"] }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Solana Token Risk Overview",
+      "transformation": {
+        "fields": [
+          "symbol",
+          "name",
+          "safetyScore",
+          "riskLevel",
+          "priceUsd",
+          "liquidityUsd",
+          "volume24hUsd",
+          "mintAuthorityRevoked",
+          "freezeAuthorityRevoked",
+          "top10HolderPct",
+          "redFlags",
+          "dexUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "symbol": { "label": "Symbol", "format": "text" },
+          "name": { "label": "Token", "format": "text" },
+          "safetyScore": { "label": "Safety (0-100)", "format": "number" },
+          "riskLevel": { "label": "Risk Level", "format": "text" },
+          "priceUsd": { "label": "Price ($)", "format": "number" },
+          "liquidityUsd": { "label": "Liquidity ($)", "format": "number" },
+          "volume24hUsd": { "label": "24h Vol ($)", "format": "number" },
+          "mintAuthorityRevoked": { "label": "Mint Revoked", "format": "boolean" },
+          "freezeAuthorityRevoked": { "label": "Freeze Revoked", "format": "boolean" },
+          "top10HolderPct": { "label": "Top-10 %", "format": "number" },
+          "redFlags": { "label": "Red Flags", "format": "array" },
+          "dexUrl": { "label": "DexScreener", "format": "link" }
+        }
+      }
+    }
+  }
+}
